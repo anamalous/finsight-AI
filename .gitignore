@@ -1,2 +1,6 @@
 .env
 finsight_env/
+minio_data/
+qdrant_data/
+__pycache__
+src/ingestion2.py
