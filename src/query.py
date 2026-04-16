@@ -1,24 +1,32 @@
-import os
 from dotenv import load_dotenv
-from llama_index.llms.groq import Groq
 from llama_index.core.query_engine import RetrieverQueryEngine
-from retrieval import retriever, test_retrieval 
+from setup import get_embed_model, get_index, get_llm, get_qdrant_store, get_sparse_model, test_chunk_retrieval
 
 load_dotenv()
 
-# 1. Setup LLM - Llama 3 70B - financial reasoning
-llm = Groq(
-    model="llama-3.3-70b-versatile",
-    api_key=os.environ.get("GROQ_API_KEY")
+client,_,vector_store = get_qdrant_store()
+embed_model = get_embed_model()
+sparse_model = get_sparse_model()
+
+# 2. Load the Index from the existing Vector Store
+index = get_index()
+
+# 3. Hybrid Retriever initialisation
+retriever = index.as_retriever(
+    vector_store_query_mode="hybrid", 
+    similarity_top_k=10, 
+    alpha=0.7
 )
 
-# 2. Build the Query Engine
+# 4. Setup LLM - Llama 3 70B - financial reasoning
+llm = get_llm()
+# 5. Build the Query Engine
 query_engine = RetrieverQueryEngine.from_args(
     retriever=retriever, 
     llm=llm
 )
 
-# 3. Execution Function
+# 6. Execution Function
 def ask_analyst(question: str):
     print(f"🤔 Analyst is thinking about: {question}...")
     response = query_engine.query(question)
@@ -26,7 +34,7 @@ def ask_analyst(question: str):
 
 if __name__ == "__main__":
     user_query = "What is Apple's Net Income in 2025."
-    test_retrieval(user_query)
+    test_chunk_retrieval(user_query)
     answer = ask_analyst(user_query)
     
     print("\n" + "="*50)
