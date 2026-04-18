@@ -1,3 +1,4 @@
+import json
 import os
 from llama_index.core.objects import ObjectIndex, SimpleToolNodeMapping
 from llama_index.core import Settings, VectorStoreIndex
@@ -36,7 +37,7 @@ def create_tool_for_file(file_name, ticker, year):
         query_engine=engine,
         metadata=ToolMetadata(
             name=f"{ticker}_{year}_report",
-            description=f"Financial data for {ticker} for the {year} fiscal year. Use for questions about {ticker}'s performance in {year}."
+            description=f"{ticker}: Financial data for {ticker} for {year}."
         )
     )
 
@@ -52,9 +53,25 @@ def build_tool_index(tools, persist_dir="./tool_storage"):
     obj_index.persist(persist_dir=persist_dir)
     return obj_index
 
+def update_manifest(tool_name, file_name, ticker, year, persist_dir):
+    manifest_path = os.path.join(persist_dir, "registry_manifest.json")
+    manifest = {}
+    if os.path.exists(manifest_path):
+        with open(manifest_path, "r") as f:
+            manifest = json.load(f)
+    
+    manifest[tool_name] = {
+        "file_name": file_name,
+        "ticker": ticker,
+        "year": year
+    }
+    
+    with open(manifest_path, "w") as f:
+        json.dump(manifest, f, indent=4)
+
 def register_new_tool(file_name, ticker, year, persist_dir="./tool_storage"):
     new_tool = create_tool_for_file(file_name, ticker, year)
-
+    
     if os.path.exists(persist_dir):
         tool_mapping = SimpleToolNodeMapping.from_objects([new_tool]) 
         obj_index = ObjectIndex.from_persist_dir(
@@ -65,6 +82,7 @@ def register_new_tool(file_name, ticker, year, persist_dir="./tool_storage"):
         obj_index.insert_object(new_tool)
     else:
         obj_index = build_tool_index([new_tool], persist_dir=persist_dir)
+    update_manifest(new_tool.metadata.name, file_name, ticker, year, persist_dir)
     
     obj_index.persist(persist_dir=persist_dir)
     return obj_index
@@ -73,8 +91,20 @@ def get_tool_retriever(top_k=3, persist_dir="./tool_storage"):
     # Loads index and returns retriever that finds best tools for a query
     if not os.path.exists(persist_dir):
         raise FileNotFoundError("No tool registry found. Please run ingestion first.")
+    
+    manifest_path = os.path.join(persist_dir, "registry_manifest.json")
+    rehydrated_tools = []
+    
+    if os.path.exists(manifest_path):
+        with open(manifest_path, "r") as f:
+            manifest = json.load(f)
+            
+        for tool_name, info in manifest.items():
+            print(f"🔄 Rehydrating: {tool_name}")
+            rehydrated_tools.append(
+                create_tool_for_file(info['file_name'], info['ticker'], info['year']))
 
-    tool_mapping = SimpleToolNodeMapping.from_objects([]) # match already stored tools
+    tool_mapping = SimpleToolNodeMapping.from_objects(rehydrated_tools) # bring tools back in memory
     
     obj_index = ObjectIndex.from_persist_dir(
         persist_dir=persist_dir, 
@@ -82,19 +112,19 @@ def get_tool_retriever(top_k=3, persist_dir="./tool_storage"):
     )
     
     return obj_index.as_retriever(similarity_top_k=top_k)
-"""
-for file_path in files_in_minio:
-    documents = parse_document(file_path)
-    nodes = Settings.node_parser.get_nodes_from_documents(documents)
-
-    identity = extract_metadata_from_nodes(nodes, llm)
-    print(f"✅ Identified: {identity.ticker} ({identity.year})")
-
-    file_name = file_path.split('/')[-1]
-    obj_index = register_new_tool(file_name, identity.ticker, identity.year)
-"""
 
 if __name__ == "__main__":
+    for file_path in files_in_minio:
+        documents = parse_document(file_path)
+        nodes = Settings.node_parser.get_nodes_from_documents(documents)
+
+        identity = extract_metadata_from_nodes(nodes, llm)
+        print(f"✅ Identified: {identity.ticker} ({identity.year})")
+
+        file_name = file_path.split('/')[-1]
+        obj_index = register_new_tool(file_name, identity.ticker, identity.year)
+
+
     tool_mapping = SimpleToolNodeMapping.from_objects([]) 
     obj_index = obj_index = ObjectIndex.from_persist_dir(
         persist_dir="./tool_storage", 
