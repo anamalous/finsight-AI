@@ -118,7 +118,8 @@ def get_llm():
     global _llm
     if not _llm:
         _llm = Groq(
-            model="llama-3.3-70b-versatile",
+            # model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",
             api_key=os.environ.get("GROQ_API_KEY")
         )
     return _llm

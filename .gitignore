@@ -5,3 +5,4 @@ qdrant_data/
 __pycache__
 tool_storage/
 *.docx
+first_great_result.txt
