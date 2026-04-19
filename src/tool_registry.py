@@ -30,7 +30,7 @@ def create_tool_for_file(file_name, ticker, year):
     engine = get_index().as_query_engine(
         filters=MetadataFilters(filters=[
             ExactMatchFilter(key="file_name", value=file_name)
-        ])
+        ]),
     )
     
     return QueryEngineTool(
@@ -38,7 +38,7 @@ def create_tool_for_file(file_name, ticker, year):
         metadata=ToolMetadata(
             name=f"{ticker}_{year}_report",
             description=f"{ticker}: Financial data for {ticker} for {year}."
-        )
+        ),
     )
 
 def build_tool_index(tools, persist_dir="./tool_storage"):

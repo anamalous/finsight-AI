@@ -6,6 +6,9 @@ from llama_index.core import VectorStoreIndex
 from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_parse import LlamaParse
+from redisvl.extensions.llmcache import SemanticCache
+
+
 
 import qdrant_client
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -118,8 +121,8 @@ def get_llm():
     global _llm
     if not _llm:
         _llm = Groq(
-            # model="llama-3.3-70b-versatile",
-            model="llama-3.1-8b-instant",
+            model="llama-3.3-70b-versatile",
+            # model="llama-3.1-8b-instant",
             api_key=os.environ.get("GROQ_API_KEY")
         )
     return _llm
@@ -134,5 +137,25 @@ def parse_document(file_path):
         file_extractor=file_extractor
     )
     return reader.load_data()
+
+_llm_cache = None
+def get_llm_cache():
+    global _llm_cache
+    if _llm_cache is None:
+        _llm_cache = SemanticCache(
+            name="finsight_cache",
+            redis_url="redis://localhost:6379",
+            distance_threshold=0.1 
+        )
+    return _llm_cache
+
+def cached_llm_call(prompt):
+    check = get_llm_cache().check(prompt=prompt)
+    if check:
+        return check[0]["response"]
+    return None
+    
+def cache_response(prompt,response):
+    get_llm_cache().store(prompt=prompt, response=response)
     
 
