@@ -1,6 +1,9 @@
+import sys
+sys.path.append('e:/projects/finsightai/')
+
 from dotenv import load_dotenv
 from llama_index.core.query_engine import RetrieverQueryEngine
-from setup import get_embed_model, get_index, get_llm, get_qdrant_store, get_sparse_model, test_chunk_retrieval
+from src.setup import get_embed_model, get_index, get_llm, get_qdrant_store, get_sparse_model, test_chunk_retrieval
 
 load_dotenv()
 
@@ -8,25 +11,25 @@ client,_,vector_store = get_qdrant_store()
 embed_model = get_embed_model()
 sparse_model = get_sparse_model()
 
-# 2. Load the Index from the existing Vector Store
+# 1. Load the Index from the existing Vector Store
 index = get_index()
 
-# 3. Hybrid Retriever initialisation
+# 2. Hybrid Retriever initialisation
 retriever = index.as_retriever(
     vector_store_query_mode="hybrid", 
     similarity_top_k=10, 
     alpha=0.7
 )
 
-# 4. Setup LLM - Llama 3 70B - financial reasoning
+# 3. Setup LLM 
 llm = get_llm()
-# 5. Build the Query Engine
+# 4. Build the Query Engine
 query_engine = RetrieverQueryEngine.from_args(
     retriever=retriever, 
     llm=llm
 )
 
-# 6. Execution Function
+# 5. Execution Function
 def ask_analyst(question: str):
     print(f"🤔 Analyst is thinking about: {question}...")
     response = query_engine.query(question)

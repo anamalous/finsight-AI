@@ -1,5 +1,8 @@
+import sys
+sys.path.append('e:/projects/finsightai/')
+
 from dotenv import load_dotenv
-from setup import get_embed_model, get_index, get_qdrant_store, get_sparse_model, get_sparse_embedding, test_chunk_retrieval
+from src.setup import get_embed_model, get_index, get_qdrant_store, get_sparse_model, get_sparse_embedding, test_chunk_retrieval
 
 load_dotenv()
 

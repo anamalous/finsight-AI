@@ -7,13 +7,22 @@ from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_parse import LlamaParse
 from redisvl.extensions.llmcache import SemanticCache
-
-
-
 import qdrant_client
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 import s3fs
-from schema import FileIdentity
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from openinference.instrumentation.llama_index import LlamaIndexInstrumentor
+
+exporter = OTLPSpanExporter(endpoint="http://localhost:6006/v1/traces") # collector is listening
+provider = TracerProvider()
+provider.add_span_processor(BatchSpanProcessor(exporter))
+trace.set_tracer_provider(provider)
+
+LlamaIndexInstrumentor().instrument()
+print("🔭 Observability Bridge Active: Sending traces to http://localhost:6006")
 
 load_dotenv()
 _client,_collection_name,_vector_store = None, None, None
@@ -121,8 +130,8 @@ def get_llm():
     global _llm
     if not _llm:
         _llm = Groq(
-            model="llama-3.3-70b-versatile",
-            # model="llama-3.1-8b-instant",
+            # model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",
             api_key=os.environ.get("GROQ_API_KEY")
         )
     return _llm
@@ -145,7 +154,7 @@ def get_llm_cache():
         _llm_cache = SemanticCache(
             name="finsight_cache",
             redis_url="redis://localhost:6379",
-            distance_threshold=0.1 
+            distance_threshold=0.01
         )
     return _llm_cache
 

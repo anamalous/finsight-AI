@@ -1,12 +1,15 @@
-import json
 import os
+import sys
+sys.path.append('e:/projects/finsightai/')
+
+import json
 from llama_index.core.objects import ObjectIndex, SimpleToolNodeMapping
 from llama_index.core import Settings, VectorStoreIndex
 from llama_index.core.vector_stores import MetadataFilters, ExactMatchFilter
 from llama_index.core.tools import QueryEngineTool, ToolMetadata
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from schema import FileIdentity
-from setup import get_embed_model, get_index, get_minio_connection, get_llm, parse_document
+from src.schema import FileIdentity
+from src.setup import get_embed_model, get_index, get_minio_connection, get_llm, parse_document
 
 embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
 llm = get_llm()

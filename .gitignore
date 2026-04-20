@@ -6,3 +6,4 @@ __pycache__
 tool_storage/
 *.docx
 first_great_result.txt
+.deepeval/

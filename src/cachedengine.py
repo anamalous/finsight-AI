@@ -1,6 +1,9 @@
+import sys
+sys.path.append('e:/projects/finsightai/')
+
 from llama_index.core.query_engine import CustomQueryEngine, BaseQueryEngine
 from llama_index.core.base.response.schema import Response
-from setup import cached_llm_call, cache_response
+from src.setup import cached_llm_call, cache_response
 
 class CachedSubQuestionQueryEngine(CustomQueryEngine):
     """A wrapper that adds Semantic Caching to the SubQuestion engine."""

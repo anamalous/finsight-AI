@@ -1,10 +1,13 @@
+import sys
+sys.path.append('e:/projects/finsightai/')
+
 import json
 from llama_index.core.node_parser import SemanticSplitterNodeParser
 from llama_index.core import Settings, StorageContext, VectorStoreIndex
 from llama_index.core.vector_stores import MetadataFilters, ExactMatchFilter, VectorStoreQuery
 from dotenv import load_dotenv
-from setup import get_embed_model, get_llm, get_minio_connection, get_qdrant_store, parse_document
-from tool_registry import extract_metadata_from_nodes, register_new_tool
+from src.setup import get_embed_model, get_llm, get_minio_connection, get_qdrant_store, parse_document
+from src.tool_registry import extract_metadata_from_nodes, register_new_tool
 
 load_dotenv()
 
@@ -31,8 +34,8 @@ def is_file_indexed(file_name):
 s3, bucket_name = get_minio_connection()
 files_in_minio = s3.ls(bucket_name)
 
-# 1. Process only if new files exist
-for file_path in files_in_minio:
+def ingest_file(file_path):
+    # 1. Only process if not indexed
     file_name = file_path.split('/')[-1]
     if not is_file_indexed(file_name):
         print(f"🆕 New file detected: {file_name}. Starting parsing...")
@@ -75,27 +78,30 @@ for file_path in files_in_minio:
     else:
         print(f"⏭️ {file_name} already indexed. Skipping.")
 
+for file_path in files_in_minio:
+    ingest_file(file_path)
 
-# Peek into the Payload
-points, _ = client.scroll(
-    collection_name=collection_name,
-    limit=2,
-    with_payload=True
-)
+if __name__ == "__main__":
+    # Peek into the Payload
+    points, _ = client.scroll(
+        collection_name=collection_name,
+        limit=2,
+        with_payload=True
+    )
 
-print("\n--- 🔍 CLEAN QDRANT INSPECTION ---")
-for point in points:
-    point=dict(point)
-    print(f"🆔 ID: {point['id']}")
+    print("\n--- 🔍 CLEAN QDRANT INSPECTION ---")
+    for point in points:
+        point=dict(point)
+        print(f"🆔 ID: {point['id']}")
 
-    payload = point["payload"]
-    for i in payload.keys():
-        if i == "_node_content":
-            data = json.loads(payload[i])
-            for j in data.keys():
-                print(j,":",data[j])
-            print()
-        else:
-            print(i,":",payload[i])
-    print("-" * 50)
+        payload = point["payload"]
+        for i in payload.keys():
+            if i == "_node_content":
+                data = json.loads(payload[i])
+                for j in data.keys():
+                    print(j,":",data[j])
+                print()
+            else:
+                print(i,":",payload[i])
+        print("-" * 50)
 

@@ -17,22 +17,6 @@ services:
       - "6333:6333"
     volumes:
     - ./qdrant_data:/qdrant/storage
-  #app:
-  #  build: .
-  #  volumes:
-  #    - .:/app # binding mount - current_folder:folder_in_container
-  #  environment:
-  #    - REDIS_URL=redis://redis:6379
-  #    - GROQ_API_KEY=${GROQ_API_KEY}
-  #    - LLAMA_CLOUD_API_KEY=${LLAMA_CLOUD_API_KEY}
-  #  depends_on:
-  #    redis:
-  #      condition: service_healthy
-  #    qdrant:
-  #      condition: service_healthy
-  #    minio:
-  #      condition: service_healthy
-  # Redis Stack: Core "Memory" for Day 4 & 5
   redis:
     image: redis/redis-stack:latest
     container_name: redis_finsight
@@ -46,6 +30,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    restart: unless-stopped
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: phoenix_observability
+    ports:
+      - "6006:6006"
     restart: unless-stopped
 
 volumes:

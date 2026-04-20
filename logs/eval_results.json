@@ -1,0 +1,49 @@
+[
+  {
+    "timestamp": "2026-04-20T12:37:26.264266",
+    "meta": {
+      "model": "llama-3.1-70b-groq",
+      "temperature": 0.0,
+      "version": "v1.2-day5-hardened"
+    },
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "contextual_precision": 0.0,
+      "overall_score": 1.0
+    },
+    "details": {
+      "query": "Compare the 2025 revenue of Apple and NVIDIA.",
+      "response": "Apple's 2025 revenue ($416,161 million) is higher than NVIDIA's 2025 revenue ($130,497 million).",
+      "retrieved_sources": [],
+      "hallucination_detected": false,
+      "latency_ms": 3754,
+      "reasoning": "The score is 1.00 because there are no contradictions found, indicating a perfect alignment between the actual output and the retrieval context."
+    }
+  },
+  {
+    "timestamp": "2026-04-20T18:19:51.505543",
+    "meta": {
+      "model": "llama-3.1-70b-groq",
+      "temperature": 0.0,
+      "version": "v1.2-day5-hardened"
+    },
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.0,
+      "contextual_precision": 0.0,
+      "overall_score": 0.5
+    },
+    "details": {
+      "query": "Compare the 2025 revenue of Apple and NVIDIA.",
+      "response": "The 2025 revenue of NVIDIA is higher than that of Apple.",
+      "retrieved_sources": [
+        "unknown",
+        "aapl_10-k.pdf"
+      ],
+      "hallucination_detected": false,
+      "latency_ms": 20313,
+      "reasoning": "The score is 1.00 because there are no contradictions found, indicating that the actual output perfectly aligns with the retrieval context!"
+    }
+  }
+]
